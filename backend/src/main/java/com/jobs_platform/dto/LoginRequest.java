@@ -1,4 +1,4 @@
-package com.jobs_platform.payload;
+package com.jobs_platform.dto;
 
 
 import lombok.AllArgsConstructor;
@@ -8,7 +8,8 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class ForgotPasswordRequest {
+public class LoginRequest {
     private String email;
-    private String newPassword;
+    private String password;
 }
+

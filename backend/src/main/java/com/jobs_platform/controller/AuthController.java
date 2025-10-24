@@ -3,9 +3,9 @@ package com.jobs_platform.controller;
 import com.jobs_platform.entity.User;
 import com.jobs_platform.security.JwtUtil;
 import com.jobs_platform.service.UserService;
-import com.jobs_platform.payload.RegisterRequest;
-import com.jobs_platform.payload.LoginRequest;
-import com.jobs_platform.payload.ForgotPasswordRequest;
+import com.jobs_platform.dto.RegisterRequest;
+import com.jobs_platform.dto.LoginRequest;
+import com.jobs_platform.dto.ForgotPasswordRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -20,7 +20,7 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "http://localhost:5173") // Frontend URL
+@CrossOrigin(origins = { "http://localhost:5173", "http://localhost:5174" }) // Frontend URL
 public class AuthController {
 
     @Autowired
@@ -66,6 +66,33 @@ public class AuthController {
             return ResponseEntity.ok("Password updated successfully");
         } else {
             return ResponseEntity.badRequest().body("User not found");
+        }
+    }
+
+    @GetMapping("/profile")
+    public ResponseEntity<?> getProfile() {
+        try {
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            String email = authentication.getName();
+            User user = userService.getUserProfile(email);
+            Map<String, Object> response = new HashMap<>();
+            response.put("name", user.getName());
+            response.put("email", user.getEmail());
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @PutMapping("/profile")
+    public ResponseEntity<?> updateProfile(@RequestBody Map<String, String> request) {
+        try {
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            String email = authentication.getName();
+            userService.updateProfile(email, request.get("name"));
+            return ResponseEntity.ok("Profile updated successfully");
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
 }

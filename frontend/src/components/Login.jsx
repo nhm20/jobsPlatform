@@ -20,6 +20,7 @@ const Login = () => {
         }
       );
       localStorage.setItem("token", response.data.token);
+      localStorage.setItem("userType", "user");
       navigate("/dashboard"); // Or wherever after login
     } catch (err) {
       setError("Invalid credentials");
@@ -27,23 +28,18 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-blue-400 via-purple-500 to-pink-500 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full bg-white rounded-xl shadow-2xl overflow-hidden">
-        <div className="bg-linear-to-r from-indigo-600 to-purple-600 p-6">
-          <h2 className="text-center text-3xl font-bold text-white">
-            Welcome Back
-          </h2>
-          <p className="mt-2 text-center text-indigo-100">
+    <div className="min-h-screen bg-gray-900 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-md w-full bg-gray-800 rounded-2xl shadow-2xl overflow-hidden border border-gray-700">
+        <div className="bg-linear-to-r from-blue-600 to-purple-600 p-8">
+          <h2 className="text-center text-2xl text-white">Welcome Back</h2>
+          <p className="mt-2 text-center text-blue-100">
             Sign in to your account
           </p>
         </div>
         <form className="p-8 space-y-6" onSubmit={handleSubmit}>
           {error && (
-            <div
-              className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative"
-              role="alert"
-            >
-              <span className="block sm:inline">{error}</span>
+            <div className="bg-red-900/50 border border-red-700 text-red-300 px-4 py-3 rounded-lg">
+              <span className="block">{error}</span>
             </div>
           )}
           <div className="space-y-4">
@@ -60,7 +56,7 @@ const Login = () => {
                 type="email"
                 autoComplete="email"
                 required
-                className="appearance-none rounded-lg relative block w-full pl-10 pr-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
+                className="appearance-none rounded-lg relative block w-full pl-10 pr-3 py-3 border border-gray-600 bg-gray-700 placeholder-gray-400 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
                 placeholder="Email address"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -79,7 +75,7 @@ const Login = () => {
                 type="password"
                 autoComplete="current-password"
                 required
-                className="appearance-none rounded-lg relative block w-full pl-10 pr-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
+                className="appearance-none rounded-lg relative block w-full pl-10 pr-3 py-3 border border-gray-600 bg-gray-700 placeholder-gray-400 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
                 placeholder="Password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -101,7 +97,7 @@ const Login = () => {
           <div>
             <button
               type="submit"
-              className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200 transform hover:scale-105"
+              className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm text-white bg-linear-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-800 transition-all duration-200 transform hover:scale-105 rounded-lg"
             >
               <FaSignInAlt className="mr-2 h-5 w-5" />
               Sign in
@@ -109,14 +105,31 @@ const Login = () => {
           </div>
 
           <div className="text-center">
-            <span className="text-sm text-gray-600">
+            <span className="text-sm text-gray-400">
               Don't have an account?{" "}
             </span>
             <Link
               to="/register"
-              className="font-medium text-indigo-600 hover:text-indigo-500 transition-colors duration-200"
+              className="text-blue-400 hover:text-blue-300 transition-colors duration-200"
             >
               Sign up
+            </Link>
+          </div>
+
+          <div className="text-center mt-4">
+            <span className="text-sm text-gray-400">Are you a company? </span>
+            <Link
+              to="/company/login"
+              className="text-purple-400 hover:text-purple-300 transition-colors duration-200"
+            >
+              Company Login
+            </Link>
+            {" | "}
+            <Link
+              to="/company/register"
+              className="text-purple-400 hover:text-purple-300 transition-colors duration-200"
+            >
+              Company Sign up
             </Link>
           </div>
         </form>
