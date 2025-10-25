@@ -1,16 +1,30 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
-import { FaUser, FaLock, FaSignInAlt } from "react-icons/fa";
+import { Button } from "./ui/button";
+import { Input } from "./ui/input";
+import { Label } from "./ui/label";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "./ui/card";
 
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+    setLoading(true);
+
     try {
       const response = await axios.post(
         "http://localhost:8080/api/auth/login",
@@ -21,118 +35,92 @@ const Login = () => {
       );
       localStorage.setItem("token", response.data.token);
       localStorage.setItem("userType", "user");
-      navigate("/dashboard"); // Or wherever after login
+      navigate("/dashboard");
     } catch (err) {
-      setError("Invalid credentials");
+      setError(
+        err.response?.data?.message || "Invalid credentials. Please try again."
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gray-900 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full bg-gray-800 rounded-2xl shadow-2xl overflow-hidden border border-gray-700">
-        <div className="bg-linear-to-r from-blue-600 to-purple-600 p-8">
-          <h2 className="text-center text-2xl text-white">Welcome Back</h2>
-          <p className="mt-2 text-center text-blue-100">
-            Sign in to your account
-          </p>
-        </div>
-        <form className="p-8 space-y-6" onSubmit={handleSubmit}>
-          {error && (
-            <div className="bg-red-900/50 border border-red-700 text-red-300 px-4 py-3 rounded-lg">
-              <span className="block">{error}</span>
+    <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
+      <div className="w-full max-w-sm">
+        <Card>
+          <CardHeader className="text-center">
+            <div className="mb-2 text-sm font-medium text-muted-foreground">
+              JobsPlatform
             </div>
-          )}
-          <div className="space-y-4">
-            <div className="relative">
-              <label htmlFor="email-address" className="sr-only">
-                Email address
-              </label>
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <FaUser className="h-5 w-5 text-gray-400" />
+            <CardDescription className="text-xs">
+              Enter your email below to login to your account
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit}>
+              <div className="flex flex-col gap-6">
+                {error && (
+                  <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">
+                    {error}
+                  </div>
+                )}
+                <div className="grid gap-2">
+                  <Label htmlFor="email">Email</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="m@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <div className="flex items-center">
+                    <Label htmlFor="password">Password</Label>
+                    <Link
+                      to="/forgot-password"
+                      className="ml-auto inline-block text-sm hover:text-primary"
+                    >
+                      Forgot your password?
+                    </Link>
+                  </div>
+                  <Input
+                    id="password"
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                  />
+                </div>
+                <Button type="submit" className="w-full" disabled={loading}>
+                  {loading ? "Logging in..." : "Login"}
+                </Button>
               </div>
-              <input
-                id="email-address"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                className="appearance-none rounded-lg relative block w-full pl-10 pr-3 py-3 border border-gray-600 bg-gray-700 placeholder-gray-400 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
-                placeholder="Email address"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </div>
-            <div className="relative">
-              <label htmlFor="password" className="sr-only">
-                Password
-              </label>
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <FaLock className="h-5 w-5 text-gray-400" />
+              <div className="mt-4 text-center text-sm">
+                Don&apos;t have an account?{" "}
+                <Link to="/register" className="hover:text-primary">
+                  Sign up
+                </Link>
               </div>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-                className="appearance-none rounded-lg relative block w-full pl-10 pr-3 py-3 border border-gray-600 bg-gray-700 placeholder-gray-400 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
+            </form>
+          </CardContent>
+          <CardFooter className="flex flex-col gap-2 border-t pt-6">
+            <div className="text-center text-sm text-muted-foreground">
+              For Companies
             </div>
-          </div>
-
-          <div className="flex items-center justify-between">
-            <div className="text-sm">
-              <Link
-                to="/forgot-password"
-                className="font-medium text-indigo-600 hover:text-indigo-500 transition-colors duration-200"
-              >
-                Forgot your password?
+            <div className="flex items-center justify-center gap-2 text-sm">
+              <Link to="/company/login" className="hover:text-primary">
+                Company Login
+              </Link>
+              <span className="text-muted-foreground">•</span>
+              <Link to="/company/register" className="hover:text-primary">
+                Company Sign Up
               </Link>
             </div>
-          </div>
-
-          <div>
-            <button
-              type="submit"
-              className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm text-white bg-linear-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-800 transition-all duration-200 transform hover:scale-105 rounded-lg"
-            >
-              <FaSignInAlt className="mr-2 h-5 w-5" />
-              Sign in
-            </button>
-          </div>
-
-          <div className="text-center">
-            <span className="text-sm text-gray-400">
-              Don't have an account?{" "}
-            </span>
-            <Link
-              to="/register"
-              className="text-blue-400 hover:text-blue-300 transition-colors duration-200"
-            >
-              Sign up
-            </Link>
-          </div>
-
-          <div className="text-center mt-4">
-            <span className="text-sm text-gray-400">Are you a company? </span>
-            <Link
-              to="/company/login"
-              className="text-purple-400 hover:text-purple-300 transition-colors duration-200"
-            >
-              Company Login
-            </Link>
-            {" | "}
-            <Link
-              to="/company/register"
-              className="text-purple-400 hover:text-purple-300 transition-colors duration-200"
-            >
-              Company Sign up
-            </Link>
-          </div>
-        </form>
+          </CardFooter>
+        </Card>
       </div>
     </div>
   );
