@@ -25,8 +25,8 @@ public class CompanyService {
         company.setName(name);
         company.setEmail(email);
         company.setPassword(passwordEncoder.encode(password));
-        company.setDescription(description);
-        company.setLocation(location);
+        company.setDescription(description != null ? description : "");
+        company.setLocation(location != null ? location : "");
         return companyRepository.save(company);
     }
 

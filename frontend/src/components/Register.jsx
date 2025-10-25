@@ -53,9 +53,11 @@ const Register = () => {
     <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
       <div className="w-full max-w-sm">
         <Card>
-          <CardHeader>
-            <CardTitle className="text-2xl">Sign Up</CardTitle>
-            <CardDescription>
+          <CardHeader className="text-center">
+            <div className="mb-2 text-sm font-medium text-muted-foreground">
+              JobsPlatform
+            </div>
+            <CardDescription className="text-xs">
               Enter your information to create an account
             </CardDescription>
           </CardHeader>
@@ -115,7 +117,7 @@ const Register = () => {
               </div>
               <div className="mt-4 text-center text-sm">
                 Already have an account?{" "}
-                <Link to="/login" className="underline underline-offset-4">
+                <Link to="/login" className="hover:text-primary">
                   Sign in
                 </Link>
               </div>
@@ -126,17 +128,11 @@ const Register = () => {
               For Companies
             </div>
             <div className="flex items-center justify-center gap-2 text-sm">
-              <Link
-                to="/company/login"
-                className="underline underline-offset-4 hover:text-primary"
-              >
+              <Link to="/company/login" className="hover:text-primary">
                 Company Login
               </Link>
               <span className="text-muted-foreground">•</span>
-              <Link
-                to="/company/register"
-                className="underline underline-offset-4 hover:text-primary"
-              >
+              <Link to="/company/register" className="hover:text-primary">
                 Company Sign Up
               </Link>
             </div>
