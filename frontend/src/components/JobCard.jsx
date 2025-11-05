@@ -27,7 +27,10 @@ const JobCard = ({ job, applicationCount, onClick }) => {
         </div>
         <div className="flex items-center gap-1.5 rounded-full bg-primary/10 px-4 py-2 text-sm font-medium text-primary whitespace-nowrap">
           <Users className="h-4 w-4" />
-          <span>{applicationCount} {applicationCount === 1 ? 'applicant' : 'applicants'}</span>
+          <span>
+            {applicationCount}{" "}
+            {applicationCount === 1 ? "applicant" : "applicants"}
+          </span>
         </div>
       </div>
     </Card>

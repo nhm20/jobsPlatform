@@ -15,7 +15,6 @@ import { Input } from "./ui/input";
 import { Briefcase, CircleUser, Plus, Search, ArrowUpDown } from "lucide-react";
 import JobForm from "./JobForm";
 import JobCard from "./JobCard";
-import JobDetailsModal from "./JobDetailsModal";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -23,8 +22,6 @@ const CompanyDashboard = () => {
   const [jobs, setJobs] = useState([]);
   const [applications, setApplications] = useState([]);
   const [showJobForm, setShowJobForm] = useState(false);
-  const [selectedJob, setSelectedJob] = useState(null);
-  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("date"); // date, title, applications
   const navigate = useNavigate();
@@ -117,14 +114,8 @@ const CompanyDashboard = () => {
 
   const filteredJobs = getFilteredAndSortedJobs();
 
-  const openJobDetails = (job) => {
-    setSelectedJob(job);
-    setIsDetailsOpen(true);
-  };
-
-  const closeJobDetails = () => {
-    setSelectedJob(null);
-    setIsDetailsOpen(false);
+  const openJobDetails = (jobId) => {
+    navigate(`/company/job/${jobId}`);
   };
 
   return (
@@ -185,8 +176,10 @@ const CompanyDashboard = () => {
                   >
                     Profile
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => navigate("/settings")}>
-                    Settings
+                  <DropdownMenuItem
+                    onClick={() => navigate("/company/reviews")}
+                  >
+                    Reviews
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleLogout}>
@@ -252,7 +245,7 @@ const CompanyDashboard = () => {
               <JobCard
                 key={job.id}
                 job={job}
-                onClick={() => openJobDetails(job)}
+                onClick={() => openJobDetails(job.id)}
                 applicationCount={
                   applications.filter((app) => getJobId(app) === job.id).length
                 }
@@ -260,16 +253,6 @@ const CompanyDashboard = () => {
             ))
           )}
         </div>
-        <JobDetailsModal
-          open={isDetailsOpen}
-          onClose={closeJobDetails}
-          job={selectedJob}
-          applicants={
-            selectedJob && selectedJob.id
-              ? applications.filter((app) => getJobId(app) === selectedJob.id)
-              : []
-          }
-        />
       </main>
     </div>
   );
