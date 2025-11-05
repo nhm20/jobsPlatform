@@ -20,7 +20,7 @@ const UserProfile = () => {
     try {
       const token = localStorage.getItem("token");
       const response = await axios.get(
-        "http://localhost:8080/api/auth/profile",
+        `${import.meta.env.VITE_API_BASE_URL}/api/auth/profile`,
         {
           headers: { Authorization: `Bearer ${token}` },
         }
@@ -41,9 +41,13 @@ const UserProfile = () => {
 
     try {
       const token = localStorage.getItem("token");
-      await axios.put("http://localhost:8080/api/auth/profile", formData, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      await axios.put(
+        `${import.meta.env.VITE_API_BASE_URL}/api/auth/profile`,
+        formData,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
       setSuccess("Profile updated successfully!");
       setProfile({ ...profile, name: formData.name });
       setIsEditing(false);

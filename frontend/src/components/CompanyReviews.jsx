@@ -20,7 +20,7 @@ const CompanyReviews = ({ companyId, companyName }) => {
   const fetchReviews = async () => {
     try {
       const response = await axios.get(
-        `http://localhost:8080/api/reviews/company/${companyId}`
+        `${import.meta.env.VITE_API_BASE_URL}/api/reviews/company/${companyId}`
       );
       setReviews(response.data.reviews);
       setAverageRating(response.data.averageRating);
@@ -39,7 +39,7 @@ const CompanyReviews = ({ companyId, companyName }) => {
     try {
       const token = localStorage.getItem("token");
       await axios.post(
-        `http://localhost:8080/api/reviews/company/${companyId}`,
+        `${import.meta.env.VITE_API_BASE_URL}/api/reviews/company/${companyId}`,
         { rating, comment },
         {
           headers: { Authorization: `Bearer ${token}` },
@@ -65,9 +65,12 @@ const CompanyReviews = ({ companyId, companyName }) => {
 
     try {
       const token = localStorage.getItem("token");
-      await axios.delete(`http://localhost:8080/api/reviews/${reviewId}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      await axios.delete(
+        `${import.meta.env.VITE_API_BASE_URL}/api/reviews/${reviewId}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
       fetchReviews();
     } catch (err) {
       alert(err.response?.data || "Failed to delete review");

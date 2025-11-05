@@ -1,21 +1,32 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  FaSignOutAlt,
-  FaUser,
-  FaBriefcase,
-  FaMapMarkerAlt,
-  FaDollarSign,
-  FaCalendarAlt,
-  FaBuilding,
-} from "react-icons/fa";
 import axios from "axios";
+import { Button } from "./ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "./ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
+import { Input } from "./ui/input";
+import { Briefcase, CircleUser, Search } from "lucide-react";
 
 const Dashboard = () => {
   const [jobs, setJobs] = useState([]);
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [applying, setApplying] = useState(null);
+  const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -30,7 +41,9 @@ const Dashboard = () => {
 
   const fetchJobs = async () => {
     try {
-      const response = await axios.get("http://localhost:8080/api/jobs");
+      const response = await axios.get(
+        `${import.meta.env.VITE_API_BASE_URL}/api/jobs`
+      );
       console.log("Fetched jobs:", response.data);
       setJobs(response.data);
     } catch (error) {
@@ -42,7 +55,7 @@ const Dashboard = () => {
     try {
       const token = localStorage.getItem("token");
       const response = await axios.get(
-        "http://localhost:8080/api/applications/my-applications",
+        `${import.meta.env.VITE_API_BASE_URL}/api/applications/my-applications`,
         {
           headers: { Authorization: `Bearer ${token}` },
         }
@@ -60,7 +73,7 @@ const Dashboard = () => {
     try {
       const token = localStorage.getItem("token");
       await axios.post(
-        `http://localhost:8080/api/applications/apply/${jobId}`,
+        `${import.meta.env.VITE_API_BASE_URL}/api/applications/apply/${jobId}`,
         {},
         {
           headers: { Authorization: `Bearer ${token}` },
@@ -81,6 +94,16 @@ const Dashboard = () => {
     return applications.some((app) => app.job.id === jobId);
   };
 
+  const filteredJobs = jobs.filter((job) => {
+    const query = searchQuery.toLowerCase();
+    return (
+      job.title.toLowerCase().includes(query) ||
+      job.company.name.toLowerCase().includes(query) ||
+      job.location.toLowerCase().includes(query) ||
+      job.description.toLowerCase().includes(query)
+    );
+  });
+
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("userType");
@@ -89,203 +112,150 @@ const Dashboard = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
-        <div className="text-white text-xl">Loading...</div>
+      <div className="flex min-h-screen items-center justify-center">
+        <div className="text-lg text-muted-foreground">Loading...</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-900">
-      <nav className="bg-gray-800 shadow-lg border-b border-gray-700">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16">
-            <div className="flex items-center">
-              <FaBriefcase className="h-8 w-8 text-blue-400" />
-              <span className="ml-2 text-xl text-white">Jobs Platform</span>
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60">
+        <div className="container max-w-screen-2xl py-3">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <Briefcase className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold leading-tight">
+                  JobsPlatform
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Discover roles tailored for you
+                </p>
+              </div>
             </div>
-            <div className="flex items-center">
-              <button
-                onClick={() => navigate("/profile")}
-                className="flex items-center text-gray-300 hover:text-white px-3 py-2 rounded-lg hover:bg-gray-700 transition-colors mr-2"
-              >
-                <FaUser className="h-5 w-5 mr-2" />
-                Profile
-              </button>
-              <button
-                onClick={handleLogout}
-                className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg flex items-center transition-colors duration-200"
-              >
-                <FaSignOutAlt className="mr-2" />
-                Logout
-              </button>
+
+            <div className="flex flex-1 flex-col gap-3 md:flex-row md:items-center md:justify-end md:gap-4">
+              <div className="relative w-full md:w-[320px]">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  type="search"
+                  placeholder="Search jobs..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-9"
+                />
+              </div>
+
+              <nav className="flex items-center justify-end gap-2">
+                {applications.length > 0 && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => navigate("/applications")}
+                  >
+                    Applications ({applications.length})
+                  </Button>
+                )}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="secondary"
+                      size="icon"
+                      className="rounded-full"
+                    >
+                      <CircleUser className="h-5 w-5" />
+                      <span className="sr-only">Toggle user menu</span>
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => navigate("/profile")}>
+                      Profile
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => navigate("/settings")}>
+                      Settings
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleLogout}>
+                      Logout
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </nav>
             </div>
           </div>
         </div>
-      </nav>
-      <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-        <div className="px-4 py-6 sm:px-0">
-          <div className="bg-gray-800 overflow-hidden shadow-xl rounded-lg border border-gray-700">
-            <div className="p-6">
-              <div className="flex items-center">
-                <FaBriefcase className="h-12 w-12 text-blue-400 mr-4" />
-                <div>
-                  <h1 className="text-2xl text-white">Job Dashboard</h1>
-                  <p className="text-gray-400">
-                    Find and apply for your dream job!
-                  </p>
-                </div>
-              </div>
+      </header>
 
-              {/* Stats */}
-              <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="bg-gray-700 p-6 rounded-lg border border-gray-600">
-                  <h3 className="text-lg text-purple-300">Available Jobs</h3>
-                  <p className="text-2xl text-purple-400">{jobs.length}</p>
-                </div>
-                <div className="bg-gray-700 p-6 rounded-lg border border-gray-600">
-                  <h3 className="text-lg text-blue-300">My Applications</h3>
-                  <p className="text-2xl text-blue-400">
-                    {applications.length}
-                  </p>
-                </div>
-                <div className="bg-gray-700 p-6 rounded-lg border border-gray-600">
-                  <h3 className="text-lg text-green-300">Application Rate</h3>
-                  <p className="text-2xl text-green-400">
-                    {jobs.length > 0
-                      ? Math.round((applications.length / jobs.length) * 100)
-                      : 0}
-                    %
-                  </p>
-                </div>
-              </div>
-
-              {/* Jobs List */}
-              <div className="mt-8">
-                <h2 className="text-xl text-white mb-6">Available Jobs</h2>
-                {jobs.length === 0 ? (
-                  <p className="text-gray-400 text-center py-8">
-                    No jobs available at the moment.
-                  </p>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {jobs.map((job) => (
-                      <div
-                        key={job.id}
-                        className="bg-gray-700 border border-gray-600 rounded-lg p-6 hover:bg-gray-650 transition-colors"
+      <main className="container max-w-screen-2xl py-8">
+        <div>
+          {filteredJobs.length === 0 ? (
+            <Card>
+              <CardContent className="py-8 text-center text-muted-foreground">
+                {searchQuery
+                  ? "No jobs found matching your search."
+                  : "No jobs available at the moment."}
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {filteredJobs.map((job) => (
+                <Card
+                  key={job.id}
+                  className="flex flex-col hover:shadow-lg transition-shadow"
+                >
+                  <CardHeader>
+                    <div className="flex items-start justify-between">
+                      <CardTitle className="text-lg">{job.title}</CardTitle>
+                      {isApplied(job.id) && (
+                        <span className="rounded-full bg-primary/10 px-2 py-1 text-xs text-primary">
+                          Applied
+                        </span>
+                      )}
+                    </div>
+                    <CardDescription>
+                      <button
+                        onClick={() => navigate(`/company/${job.company.id}`)}
+                        className="hover:text-primary hover:underline"
                       >
-                        <div className="flex justify-between items-start mb-4">
-                          <h3 className="text-lg text-white">{job.title}</h3>
-                          {isApplied(job.id) && (
-                            <span className="bg-green-900 text-green-300 text-xs px-2 py-1 rounded-full">
-                              Applied
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="space-y-2 mb-4">
-                          <div className="flex items-center text-gray-300">
-                            <FaBuilding className="mr-2 text-sm" />
-                            <button
-                              onClick={() =>
-                                navigate(`/company/${job.company.id}`)
-                              }
-                              className="text-sm text-blue-400 hover:text-blue-300 hover:underline"
-                            >
-                              {job.company.name}
-                            </button>
-                          </div>
-                          <div className="flex items-center text-gray-300">
-                            <FaMapMarkerAlt className="mr-2 text-sm" />
-                            <span className="text-sm">{job.location}</span>
-                          </div>
-                          <div className="flex items-center text-gray-300">
-                            <FaDollarSign className="mr-2 text-sm" />
-                            <span className="text-sm">{job.salary}</span>
-                          </div>
-                        </div>
-
-                        <p className="text-gray-300 text-sm mb-4 line-clamp-3">
-                          {job.description}
-                        </p>
-
-                        <div className="flex justify-between items-center">
-                          <div className="text-xs text-gray-400">
-                            Posted:{" "}
-                            {new Date(
-                              job.postedDate || Date.now()
-                            ).toLocaleDateString()}
-                          </div>
-                          <button
-                            onClick={() => handleApply(job.id)}
-                            disabled={isApplied(job.id) || applying === job.id}
-                            className={`px-4 py-2 rounded-lg text-sm transition-colors ${
-                              isApplied(job.id)
-                                ? "bg-green-800 text-green-300 cursor-not-allowed"
-                                : applying === job.id
-                                ? "bg-gray-600 text-gray-400 cursor-not-allowed"
-                                : "bg-blue-600 text-white hover:bg-blue-700"
-                            }`}
-                          >
-                            {applying === job.id
-                              ? "Applying..."
-                              : isApplied(job.id)
-                              ? "Applied"
-                              : "Apply Now"}
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* My Applications */}
-              {applications.length > 0 && (
-                <div className="mt-12">
-                  <h2 className="text-xl text-white mb-6">My Applications</h2>
-                  <div className="space-y-4">
-                    {applications.map((application) => (
-                      <div
-                        key={application.id}
-                        className="bg-gray-700 border border-gray-600 rounded-lg p-6"
-                      >
-                        <div className="flex justify-between items-start">
-                          <div>
-                            <h3 className="text-lg text-white">
-                              {application.job.title}
-                            </h3>
-                            <p className="text-gray-300">
-                              {application.job.company.name} •{" "}
-                              {application.job.location}
-                            </p>
-                            <div className="flex items-center text-sm text-gray-400 mt-2">
-                              <FaCalendarAlt className="mr-1" />
-                              Applied on:{" "}
-                              {new Date(
-                                application.appliedDate
-                              ).toLocaleDateString()}
-                            </div>
-                          </div>
-                          <span
-                            className={`px-3 py-1 rounded-full text-sm ${
-                              application.status === "PENDING"
-                                ? "bg-yellow-800 text-yellow-300"
-                                : application.status === "ACCEPTED"
-                                ? "bg-green-800 text-green-300"
-                                : "bg-red-800 text-red-300"
-                            }`}
-                          >
-                            {application.status}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+                        {job.company.name}
+                      </button>
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="flex-1">
+                    <div className="mb-4 space-y-2 text-sm text-muted-foreground">
+                      <div>📍 {job.location}</div>
+                      <div>💰 {job.salary}</div>
+                    </div>
+                    <p className="line-clamp-3 text-sm">{job.description}</p>
+                  </CardContent>
+                  <CardFooter className="flex items-center justify-between">
+                    <div className="text-xs text-muted-foreground">
+                      {new Date(
+                        job.postedDate || Date.now()
+                      ).toLocaleDateString()}
+                    </div>
+                    <Button
+                      onClick={() => handleApply(job.id)}
+                      disabled={isApplied(job.id) || applying === job.id}
+                      size="sm"
+                      variant={isApplied(job.id) ? "secondary" : "default"}
+                    >
+                      {applying === job.id
+                        ? "Applying..."
+                        : isApplied(job.id)
+                        ? "Applied"
+                        : "Apply Now"}
+                    </Button>
+                  </CardFooter>
+                </Card>
+              ))}
             </div>
-          </div>
+          )}
         </div>
       </main>
     </div>

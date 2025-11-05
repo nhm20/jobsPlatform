@@ -26,7 +26,7 @@ const CompanyLogin = () => {
 
     try {
       const response = await axios.post(
-        "http://localhost:8080/api/company/login",
+        `${import.meta.env.VITE_API_BASE_URL}/api/company/login`,
         {
           email,
           password,

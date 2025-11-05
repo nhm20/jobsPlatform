@@ -33,11 +33,14 @@ const CompanyRegister = () => {
     setLoading(true);
 
     try {
-      await axios.post("http://localhost:8080/api/company/register", {
-        name,
-        email,
-        password,
-      });
+      await axios.post(
+        `${import.meta.env.VITE_API_BASE_URL}/api/company/register`,
+        {
+          name,
+          email,
+          password,
+        }
+      );
       navigate("/company/login");
     } catch (err) {
       setError(

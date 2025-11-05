@@ -23,7 +23,9 @@ const CompanyDetails = () => {
   const fetchCompanyDetails = async () => {
     try {
       // Fetch all jobs and filter by company ID
-      const jobsResponse = await axios.get("http://localhost:8080/api/jobs");
+      const jobsResponse = await axios.get(
+        `${import.meta.env.VITE_API_BASE_URL}/api/jobs`
+      );
       const companyJobs = jobsResponse.data.filter(
         (job) => job.company.id === parseInt(companyId)
       );
