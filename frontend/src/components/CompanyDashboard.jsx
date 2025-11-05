@@ -15,7 +15,7 @@ import { Input } from "./ui/input";
 import { Briefcase, CircleUser, Plus, Search, ArrowUpDown } from "lucide-react";
 import JobForm from "./JobForm";
 import JobCard from "./JobCard";
-import ApplicantsModal from "./ApplicantsModal";
+import JobDetailsModal from "./JobDetailsModal";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -24,7 +24,7 @@ const CompanyDashboard = () => {
   const [applications, setApplications] = useState([]);
   const [showJobForm, setShowJobForm] = useState(false);
   const [selectedJob, setSelectedJob] = useState(null);
-  const [isApplicantsOpen, setIsApplicantsOpen] = useState(false);
+  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("date"); // date, title, applications
   const navigate = useNavigate();
@@ -117,20 +117,20 @@ const CompanyDashboard = () => {
 
   const filteredJobs = getFilteredAndSortedJobs();
 
-  const openApplicants = (job) => {
+  const openJobDetails = (job) => {
     setSelectedJob(job);
-    setIsApplicantsOpen(true);
+    setIsDetailsOpen(true);
   };
 
-  const closeApplicants = () => {
+  const closeJobDetails = () => {
     setSelectedJob(null);
-    setIsApplicantsOpen(false);
+    setIsDetailsOpen(false);
   };
 
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60">
-        <div className="container max-w-screen-2xl py-3">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
@@ -199,41 +199,46 @@ const CompanyDashboard = () => {
         </div>
       </header>
 
-      <main className="container max-w-screen-2xl py-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {showJobForm && (
-          <JobForm
-            onSubmit={handlePostJob}
-            onCancel={() => setShowJobForm(false)}
-          />
+          <div className="mb-6">
+            <JobForm
+              onSubmit={handlePostJob}
+              onCancel={() => setShowJobForm(false)}
+            />
+          </div>
         )}
 
         {/* Sort Filter Bar */}
-        <div className="mb-6 flex items-center justify-end gap-2">
-          <span className="text-sm text-muted-foreground">Sort by:</span>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm">
-                <ArrowUpDown className="mr-2 h-4 w-4" />
-                {sortBy === "date" && "Date"}
-                {sortBy === "title" && "Title"}
-                {sortBy === "applications" && "Applications"}
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => setSortBy("date")}>
-                Newest First
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setSortBy("title")}>
-                Title (A-Z)
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setSortBy("applications")}>
-                Most Applications
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+        <div className="mb-6 flex items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold">Posted Jobs</h2>
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-muted-foreground">Sort by:</span>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm">
+                  <ArrowUpDown className="mr-2 h-4 w-4" />
+                  {sortBy === "date" && "Date"}
+                  {sortBy === "title" && "Title"}
+                  {sortBy === "applications" && "Applications"}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => setSortBy("date")}>
+                  Newest First
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setSortBy("title")}>
+                  Title (A-Z)
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setSortBy("applications")}>
+                  Most Applications
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-3">
           {filteredJobs.length === 0 ? (
             <Card>
               <CardContent className="py-8 text-center text-muted-foreground">
@@ -247,7 +252,7 @@ const CompanyDashboard = () => {
               <JobCard
                 key={job.id}
                 job={job}
-                onClick={() => openApplicants(job)}
+                onClick={() => openJobDetails(job)}
                 applicationCount={
                   applications.filter((app) => getJobId(app) === job.id).length
                 }
@@ -255,9 +260,9 @@ const CompanyDashboard = () => {
             ))
           )}
         </div>
-        <ApplicantsModal
-          open={isApplicantsOpen}
-          onClose={closeApplicants}
+        <JobDetailsModal
+          open={isDetailsOpen}
+          onClose={closeJobDetails}
           job={selectedJob}
           applicants={
             selectedJob && selectedJob.id

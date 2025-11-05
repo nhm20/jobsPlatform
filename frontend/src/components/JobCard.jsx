@@ -1,58 +1,35 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "./ui/card";
+import { Card } from "./ui/card";
 import { MapPin, DollarSign, Users, Calendar } from "lucide-react";
 
 const JobCard = ({ job, applicationCount, onClick }) => {
   return (
     <Card
       onClick={onClick}
-      className="transition-shadow hover:shadow-md cursor-pointer"
+      className="transition-all hover:shadow-md hover:border-primary/50 cursor-pointer p-5"
     >
-      <CardHeader>
-        <div className="flex items-start justify-between">
-          <div className="flex-1">
-            <CardTitle className="text-lg">{job.title}</CardTitle>
-            <CardDescription className="mt-2 flex flex-wrap items-center gap-4 text-sm">
-              <span className="flex items-center gap-1">
-                <MapPin className="h-4 w-4" />
-                {job.location}
-              </span>
-              <span className="flex items-center gap-1">
-                <DollarSign className="h-4 w-4" />
-                {job.salary}
-              </span>
-            </CardDescription>
-          </div>
-          <div className="flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1 text-sm text-primary">
-            <Users className="h-4 w-4" />
-            {applicationCount}
+      <div className="flex items-start justify-between gap-6">
+        <div className="flex-1 min-w-0">
+          <h3 className="font-semibold text-lg mb-3">{job.title}</h3>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+            <span className="flex items-center gap-1.5">
+              <MapPin className="h-4 w-4" />
+              {job.location}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <DollarSign className="h-4 w-4" />
+              {job.salary}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Calendar className="h-4 w-4" />
+              {new Date(job.postedDate || Date.now()).toLocaleDateString()}
+            </span>
           </div>
         </div>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div>
-          <p className="text-sm font-medium text-muted-foreground">
-            Description
-          </p>
-          <p className="mt-1 line-clamp-2 text-sm">{job.description}</p>
+        <div className="flex items-center gap-1.5 rounded-full bg-primary/10 px-4 py-2 text-sm font-medium text-primary whitespace-nowrap">
+          <Users className="h-4 w-4" />
+          <span>{applicationCount} {applicationCount === 1 ? 'applicant' : 'applicants'}</span>
         </div>
-        <div>
-          <p className="text-sm font-medium text-muted-foreground">
-            Requirements
-          </p>
-          <p className="mt-1 line-clamp-2 text-sm">{job.requirements}</p>
-        </div>
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Calendar className="h-3 w-3" />
-          Posted on{" "}
-          {new Date(job.postedDate || Date.now()).toLocaleDateString()}
-        </div>
-      </CardContent>
+      </div>
     </Card>
   );
 };
