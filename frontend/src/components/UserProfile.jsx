@@ -1,7 +1,17 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { FaUser, FaEnvelope, FaEdit, FaArrowLeft } from "react-icons/fa";
+import { Button } from "./ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "./ui/card";
+import { Input } from "./ui/input";
+import { Label } from "./ui/label";
+import { Briefcase, User, Mail, Edit2 } from "lucide-react";
 
 const UserProfile = () => {
   const [profile, setProfile] = useState({ name: "", email: "" });
@@ -60,133 +70,129 @@ const UserProfile = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-900">
-      {/* Header */}
-      <header className="bg-gray-800 shadow-sm border-b border-gray-700">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
-            <div className="flex items-center">
-              <FaUser className="text-blue-400 text-2xl mr-3" />
-              <h1 className="text-2xl text-white">My Profile</h1>
+    <div className="min-h-screen bg-background">
+      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <Briefcase className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold leading-tight">
+                  JobsPlatform
+                </p>
+                <p className="text-xs text-muted-foreground">My Profile</p>
+              </div>
             </div>
-            <button
-              onClick={() => navigate("/dashboard")}
-              className="flex items-center px-4 py-2 text-gray-300 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"
-            >
-              <FaArrowLeft className="mr-2" />
+            <Button onClick={() => navigate("/dashboard")} variant="outline">
               Back to Dashboard
-            </button>
+            </Button>
           </div>
         </div>
       </header>
 
-      <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Success Message */}
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {success && (
-          <div className="mb-6 bg-green-900 border border-green-700 text-green-300 px-4 py-3 rounded-lg">
+          <div className="mb-6 bg-green-500/10 border border-green-500/20 text-green-600 dark:text-green-400 px-4 py-3 rounded-lg">
             {success}
           </div>
         )}
 
-        {/* Error Message */}
         {error && (
-          <div className="mb-6 bg-red-900 border border-red-700 text-red-300 px-4 py-3 rounded-lg">
+          <div className="mb-6 bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 px-4 py-3 rounded-lg">
             {error}
           </div>
         )}
 
-        {/* Profile Card */}
-        <div className="bg-gray-700 rounded-lg border border-gray-600 p-8">
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-xl text-white">Profile Information</h2>
-            {!isEditing && (
-              <button
-                onClick={() => setIsEditing(true)}
-                className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-              >
-                <FaEdit className="mr-2" />
-                Edit Profile
-              </button>
-            )}
-          </div>
-
-          {!isEditing ? (
-            <div className="space-y-4">
-              <div className="flex items-center p-4 bg-gray-600 rounded-lg">
-                <FaUser className="text-gray-400 text-xl mr-3" />
-                <div>
-                  <p className="text-sm text-gray-400">Name</p>
-                  <p className="text-white">{profile.name}</p>
-                </div>
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle>Profile Information</CardTitle>
+                <CardDescription>Manage your account details</CardDescription>
               </div>
-
-              <div className="flex items-center p-4 bg-gray-600 rounded-lg">
-                <FaEnvelope className="text-gray-400 text-xl mr-3" />
-                <div>
-                  <p className="text-sm text-gray-400">Email</p>
-                  <p className="text-white">{profile.email}</p>
-                </div>
-              </div>
+              {!isEditing && (
+                <Button onClick={() => setIsEditing(true)} variant="outline">
+                  <Edit2 className="h-4 w-4 mr-2" />
+                  Edit Profile
+                </Button>
+              )}
             </div>
-          ) : (
-            <form onSubmit={handleUpdate} className="space-y-6">
-              <div>
-                <label
-                  htmlFor="name"
-                  className="block text-sm text-gray-300 mb-2"
-                >
-                  Name
-                </label>
-                <input
-                  type="text"
-                  id="name"
-                  value={formData.name}
-                  onChange={(e) =>
-                    setFormData({ ...formData, name: e.target.value })
-                  }
-                  required
-                  className="w-full px-4 py-3 bg-gray-600 border border-gray-500 rounded-lg text-white placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
-              </div>
+          </CardHeader>
+          <CardContent>
+            {!isEditing ? (
+              <div className="space-y-6">
+                <div className="flex items-start gap-4 p-4 rounded-lg bg-muted/50">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                    <User className="h-5 w-5 text-primary" />
+                  </div>
+                  <div className="flex-1">
+                    <Label className="text-muted-foreground">Name</Label>
+                    <p className="text-lg font-medium mt-1">{profile.name}</p>
+                  </div>
+                </div>
 
-              <div>
-                <label className="block text-sm text-gray-300 mb-2">
-                  Email
-                </label>
-                <input
-                  type="email"
-                  value={profile.email}
-                  disabled
-                  className="w-full px-4 py-3 bg-gray-800 border border-gray-600 rounded-lg text-gray-400 cursor-not-allowed"
-                />
-                <p className="text-xs text-gray-400 mt-1">
-                  Email cannot be changed
-                </p>
+                <div className="flex items-start gap-4 p-4 rounded-lg bg-muted/50">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                    <Mail className="h-5 w-5 text-primary" />
+                  </div>
+                  <div className="flex-1">
+                    <Label className="text-muted-foreground">Email</Label>
+                    <p className="text-lg font-medium mt-1">{profile.email}</p>
+                  </div>
+                </div>
               </div>
+            ) : (
+              <form onSubmit={handleUpdate} className="space-y-6">
+                <div className="space-y-2">
+                  <Label htmlFor="name">Name</Label>
+                  <Input
+                    id="name"
+                    type="text"
+                    value={formData.name}
+                    onChange={(e) =>
+                      setFormData({ ...formData, name: e.target.value })
+                    }
+                    required
+                  />
+                </div>
 
-              <div className="flex space-x-4">
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  {loading ? "Saving..." : "Save Changes"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsEditing(false);
-                    setFormData({ name: profile.name });
-                    setError("");
-                  }}
-                  className="flex-1 px-6 py-3 border border-gray-500 text-gray-300 rounded-lg hover:bg-gray-600 transition-colors"
-                >
-                  Cancel
-                </button>
-              </div>
-            </form>
-          )}
-        </div>
+                <div className="space-y-2">
+                  <Label htmlFor="email">Email</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    value={profile.email}
+                    disabled
+                    className="cursor-not-allowed"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Email cannot be changed
+                  </p>
+                </div>
+
+                <div className="flex gap-3 pt-4">
+                  <Button type="submit" disabled={loading} className="flex-1">
+                    {loading ? "Saving..." : "Save Changes"}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setIsEditing(false);
+                      setFormData({ name: profile.name });
+                      setError("");
+                    }}
+                    className="flex-1"
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </form>
+            )}
+          </CardContent>
+        </Card>
       </main>
     </div>
   );

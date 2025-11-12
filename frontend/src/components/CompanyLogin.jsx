@@ -33,6 +33,7 @@ const CompanyLogin = () => {
         }
       );
       localStorage.setItem("token", response.data.token);
+      localStorage.setItem("email", email);
       localStorage.setItem("userType", "company");
       navigate("/company/dashboard");
     } catch (err) {

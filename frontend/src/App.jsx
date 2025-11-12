@@ -4,6 +4,7 @@ import Login from "./components/Login";
 import Register from "./components/Register";
 import ForgotPassword from "./components/ForgotPassword";
 import Dashboard from "./components/Dashboard";
+import JobDetails from "./components/JobDetails";
 import CompanyLogin from "./components/CompanyLogin";
 import CompanyRegister from "./components/CompanyRegister";
 import CompanyDashboard from "./components/CompanyDashboard";
@@ -21,6 +22,7 @@ const App = () => {
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/job/:jobId" element={<JobDetails />} />
         <Route path="/profile" element={<UserProfile />} />
         <Route path="/company/:companyId" element={<CompanyDetails />} />
         <Route path="/company/login" element={<CompanyLogin />} />

@@ -34,6 +34,7 @@ const Login = () => {
         }
       );
       localStorage.setItem("token", response.data.token);
+      localStorage.setItem("email", email);
       localStorage.setItem("userType", "user");
       navigate("/dashboard");
     } catch (err) {

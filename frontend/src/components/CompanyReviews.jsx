@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
-import { Star, Building2 } from "lucide-react";
+import { Star, Building2, User } from "lucide-react";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -21,24 +21,42 @@ const CompanyReviews = () => {
   const fetchProfileAndReviews = async () => {
     try {
       const token = localStorage.getItem("token");
+      console.log("Fetching company profile...");
+      console.log("Token:", token ? "exists" : "missing");
+      console.log("API Base URL:", API_BASE_URL);
+
       const profileResponse = await axios.get(
         `${API_BASE_URL}/api/company/profile`,
         {
           headers: { Authorization: `Bearer ${token}` },
         }
       );
+      console.log("Profile response:", profileResponse.data);
       setProfile(profileResponse.data);
 
       if (profileResponse.data.id) {
-        const reviewsResponse = await axios.get(
-          `${API_BASE_URL}/api/reviews/company/${profileResponse.data.id}`
+        console.log(
+          "Fetching reviews for company ID:",
+          profileResponse.data.id
         );
+        const reviewsResponse = await axios.get(
+          `${API_BASE_URL}/api/reviews/company/${profileResponse.data.id}`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
+        console.log("Reviews response:", reviewsResponse.data);
+        console.log("Reviews array:", reviewsResponse.data.reviews);
         setReviews(reviewsResponse.data.reviews || []);
         setAverageRating(reviewsResponse.data.averageRating || 0);
+      } else {
+        console.log("No company ID found in profile");
       }
       setLoading(false);
     } catch (err) {
       console.error("Failed to fetch data:", err);
+      console.error("Error details:", err.response?.data);
+      console.error("Error status:", err.response?.status);
       setLoading(false);
     }
   };
@@ -116,33 +134,51 @@ const CompanyReviews = () => {
         </Card>
 
         {/* Reviews List */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="space-y-4">
           {reviews.length === 0 ? (
-            <div className="col-span-full">
-              <Card className="p-12 text-center">
-                <p className="text-muted-foreground">No reviews yet.</p>
-              </Card>
-            </div>
+            <Card className="p-12 text-center">
+              <Star className="h-12 w-12 mx-auto text-muted-foreground/50 mb-3" />
+              <p className="text-muted-foreground">
+                No reviews yet for your company.
+              </p>
+            </Card>
           ) : (
             reviews.map((review) => (
-              <Card key={review.id} className="p-5">
+              <Card
+                key={review.id}
+                className="p-6 hover:shadow-md transition-shadow"
+              >
                 <div className="flex items-start justify-between mb-3">
-                  <div>
-                    <p className="font-medium">
-                      {review.user?.name || "Anonymous"}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {new Date(
-                        review.createdAt || Date.now()
-                      ).toLocaleDateString()}
-                    </p>
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 border border-primary/20">
+                      <User className="h-5 w-5 text-primary" />
+                    </div>
+                    <div>
+                      <p className="font-medium">
+                        {review.user?.name || "Anonymous User"}
+                      </p>
+                      {review.createdAt && (
+                        <p className="text-xs text-muted-foreground">
+                          {new Date(review.createdAt).toLocaleDateString(
+                            "en-US",
+                            {
+                              year: "numeric",
+                              month: "long",
+                              day: "numeric",
+                            }
+                          )}
+                        </p>
+                      )}
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1">
-                    <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                    <span className="font-medium">{review.rating}</span>
+                  <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-yellow-500/10 border border-yellow-500/20">
+                    <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
+                    <span className="font-semibold text-sm">
+                      {review.rating}.0
+                    </span>
                   </div>
                 </div>
-                <p className="text-sm text-muted-foreground leading-relaxed">
+                <p className="text-sm text-foreground/90 leading-relaxed pl-13">
                   {review.comment}
                 </p>
               </Card>

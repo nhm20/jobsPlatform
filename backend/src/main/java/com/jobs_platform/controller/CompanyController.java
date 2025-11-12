@@ -119,6 +119,7 @@ public class CompanyController {
             String email = jwtUtil.extractUsername(token.substring(7));
             Company company = companyService.getCompanyProfile(email);
             Map<String, Object> response = new HashMap<>();
+            response.put("id", company.getId());
             response.put("name", company.getName());
             response.put("email", company.getEmail());
             response.put("description", company.getDescription());
